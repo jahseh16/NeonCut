@@ -125,6 +125,10 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
             }
             Spacer(Modifier.height(20.dp))
             ContactCard()
+            if (DashboardLink.configured()) {
+                Spacer(Modifier.height(12.dp))
+                PrivacyCard()
+            }
             Spacer(Modifier.height(12.dp))
             Row(
                 Modifier.fillMaxWidth().height(44.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
@@ -153,6 +157,86 @@ private fun ContactCard() {
         ContactRow("Instagram", "@${Branding.INSTAGRAM}", Branding.INSTAGRAM_URL)
         ContactRow(if (es) "Soporte" else "Support", Branding.SUPPORT_EMAIL, Branding.mailto(if (es) "Soporte" else "Support"))
         ContactRow("WhatsApp", Branding.WHATSAPP, Branding.WHATSAPP_URL)
+    }
+}
+
+/**
+ * Métricas anónimas (aperturas, funciones y errores; nunca proyectos, archivos ni rutas), ID anónimo restablecible
+ * y avisos enviados desde el panel web. Solo aparece si la compilación trae servidor de dashboard.
+ */
+@Composable
+private fun PrivacyCard() {
+    val es = java.util.Locale.getDefault().language == "es"
+    val links = LocalUriHandler.current
+    var granted by remember { mutableStateOf(DashboardLink.consent() == true) }
+    var idPreview by remember { mutableStateOf(DashboardLink.installIdPreview()) }
+    var notices by remember { mutableStateOf(DashboardLink.notices()) }
+    var pendingUrl by remember { mutableStateOf<String?>(null) }
+
+    Column(Modifier.fillMaxWidth().clip(RowShape).background(Am.Card).padding(horizontal = 15.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(if (es) "Métricas anónimas" else "Anonymous metrics", color = Am.HomeInk, fontSize = 14.sp)
+                Text(
+                    if (es) "Aperturas, funciones usadas y errores. Nunca tus proyectos, archivos ni rutas."
+                    else "App opens, features used and errors. Never your projects, files or paths.",
+                    color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp,
+                )
+            }
+            androidx.compose.material3.Switch(
+                checked = granted,
+                onCheckedChange = { on -> DashboardLink.setConsent(on); granted = on },
+            )
+        }
+        Column(
+            Modifier.fillMaxWidth().clip(RowShape).clickable { idPreview = DashboardLink.resetInstallId() }.padding(vertical = 6.dp)
+        ) {
+            Text(if (es) "Restablecer ID anónimo" else "Reset anonymous ID", color = Am.Accent, fontSize = 14.sp)
+            Text(
+                (if (es) "Actual: " else "Current: ") + "$idPreview…",
+                color = Am.HomeMid, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+            )
+        }
+        notices.forEach { n ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                Text((if (es) "Aviso · " else "Notice · ") + n.title, color = Am.HomeInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                if (n.body.isNotBlank()) Text(n.body, Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 13.sp, lineHeight = 18.sp)
+                Row(Modifier.padding(top = 4.dp)) {
+                    n.url?.let { url ->
+                        Text(
+                            if (es) "Abrir enlace" else "Open link",
+                            Modifier.clip(RowShape).clickable { pendingUrl = url }.padding(end = 16.dp, top = 4.dp, bottom = 4.dp),
+                            color = Am.Accent, fontSize = 13.sp,
+                        )
+                    }
+                    Text(
+                        if (es) "Descartar" else "Dismiss",
+                        Modifier.clip(RowShape).clickable {
+                            DashboardLink.dismissNotice(n.id)
+                            notices = DashboardLink.notices()
+                        }.padding(vertical = 4.dp),
+                        color = Am.HomeMid, fontSize = 13.sp,
+                    )
+                }
+            }
+        }
+    }
+
+    pendingUrl?.let { url ->
+        val host = url.substringAfter("://").substringBefore('/')
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingUrl = null },
+            title = { Text(if (es) "¿Abrir enlace?" else "Open link?") },
+            text = { Text((if (es) "Se abrirá $host en el navegador.\n\n" else "$host will open in your browser.\n\n") + url) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { runCatching { links.openUri(url) }; pendingUrl = null }) {
+                    Text(if (es) "Abrir" else "Open")
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { pendingUrl = null }) { Text(if (es) "Cancelar" else "Cancel") }
+            },
+        )
     }
 }
 

@@ -213,6 +213,44 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
+    /**
+     * Une el hook del dashboard con la UI compartida (Acerca de › privacidad y avisos) y, solo si la compilación trae
+     * servidor, pregunta UNA vez por las métricas anónimas. Sin respuesta afirmativa no se envía nada.
+     */
+    private fun connectDashboard(firstStart: Boolean) {
+        val hook = app.absentmotion.dashboard.DashboardHook
+        val link = app.absentmotion.ui.home.DashboardLink
+        link.configured = { hook.isConfigured }
+        link.consent = {
+            when (hook.consent.value) {
+                app.absentmotion.dashboard.DashboardConsent.GRANTED -> true
+                app.absentmotion.dashboard.DashboardConsent.DENIED -> false
+                app.absentmotion.dashboard.DashboardConsent.UNKNOWN -> null
+            }
+        }
+        link.setConsent = { hook.setConsent(it) }
+        link.installIdPreview = { hook.installIdPreview() }
+        link.resetInstallId = { hook.resetInstallId() }
+        link.notices = { hook.notices.value.map { app.absentmotion.ui.home.DashboardLinkNotice(it.id, it.title, it.body, it.url) } }
+        link.dismissNotice = { hook.dismissNotice(it) }
+        if (firstStart) hook.event("app_open")
+        if (firstStart && hook.isConfigured && hook.consent.value == app.absentmotion.dashboard.DashboardConsent.UNKNOWN) {
+            val es = java.util.Locale.getDefault().language == "es"
+            android.app.AlertDialog.Builder(this)
+                .setTitle(if (es) "¿Ayudas a mejorar NeonCut?" else "Help improve NeonCut?")
+                .setMessage(
+                    if (es) "NeonCut puede enviar métricas anónimas: cuándo se abre, qué funciones se usan y los errores. " +
+                        "Nunca tus proyectos, archivos ni rutas. Puedes cambiarlo en Acerca de."
+                    else "NeonCut can send anonymous metrics: app opens, features used and errors. " +
+                        "Never your projects, files or paths. You can change this in About."
+                )
+                .setPositiveButton(if (es) "Permitir" else "Allow") { _, _ -> hook.setConsent(true); hook.event("app_open") }
+                .setNegativeButton(if (es) "No, gracias" else "No, thanks") { _, _ -> hook.setConsent(false) }
+                .setCancelable(false)
+                .show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val started = SystemClock.elapsedRealtime()
         SystemBars.screen(this, !app.absentmotion.platform.systemDark(this))
@@ -221,7 +259,7 @@ class MainActivity : ComponentActivity() {
         app.absentmotion.i18n.keepLegacyLanguage(this)
         app.absentmotion.bridge.BridgeHost.attach(this)
         app.absentmotion.dashboard.DashboardHook.init(this, BuildConfig.APPLICATION_ID, BuildConfig.VERSION_NAME, BuildConfig.DASHBOARD_URL, BuildConfig.DASHBOARD_ENABLED)
-        if (savedInstanceState == null) app.absentmotion.dashboard.DashboardHook.event("app_open")
+        connectDashboard(savedInstanceState == null)
         app.absentmotion.i18n.AppText.install(this)
         app.absentmotion.platform.MobileData.install(this)
         app.absentmotion.desk.ShortcutPlatform.prefs = getSharedPreferences("desk", MODE_PRIVATE)
