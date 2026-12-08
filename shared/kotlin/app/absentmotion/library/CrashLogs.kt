@@ -16,6 +16,7 @@ import app.absentmotion.BuildConfig
 import app.absentmotion.media.MediaReader
 import app.absentmotion.model.Scene
 import app.absentmotion.platform.PlatformFeatures
+import app.absentmotion.ui.home.Branding
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -229,7 +230,7 @@ object CrashLogs {
         this.app = app
         activities = app.getSystemService(ActivityManager::class.java)
         val code = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionCodeLong }.getOrDefault(0L)
-        about = "${app.absentmotion.ui.home.Branding.APP_NAME} ${versionName(app)} ($code)\n${systemName()}"
+        about = "${Branding.APP_NAME} ${versionName(app)} ($code)\n${systemName()}"
         folder = File(app.filesDir, "crashlogs")
         publish()
         val chained = Thread.getDefaultUncaughtExceptionHandler()
