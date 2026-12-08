@@ -97,7 +97,7 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
             val room = maxWidth
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.widthIn(max = room * 0.66f)) {
-                    Text("AbsentMotion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text(Branding.APP_NAME, color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     if (version.isNotEmpty()) Text(stringResource(if (Tier.compatible) R.string.about_version_compatible else R.string.about_version, version),
                         Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
                     if (notes != null) Box(
@@ -124,7 +124,7 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
                 Body(it)
             }
             Spacer(Modifier.height(20.dp))
-            DiscordButton()
+            ContactCard()
             Spacer(Modifier.height(12.dp))
             Row(
                 Modifier.fillMaxWidth().height(44.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
@@ -133,10 +133,9 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
                 Text(stringResource(R.string.open_source_licences), Modifier.weight(1f), color = Am.HomeInk, fontSize = 14.sp)
                 Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.HomeMid)
             }
-            Spacer(Modifier.height(24.dp))
-            Link(stringResource(R.string.project_home_page), HOME_PAGE)
-            Spacer(Modifier.height(16.dp))
-            Link(stringResource(R.string.about_website), WEBSITE)
+            Spacer(Modifier.height(20.dp))
+            // Crédito exigido por la licencia Apache-2.0 del proyecto original (NOTICE y LICENSE van en Licencias)
+            Text(Branding.CREDIT, color = Am.HomeMid, fontSize = 13.sp, lineHeight = 18.sp)
             Spacer(Modifier.height(24.dp))
         }
         }
@@ -144,6 +143,31 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
 }
 
 private val RowShape = RoundedCornerShape(7.dp)
+
+/** Desarrollador y soporte de NeonCut. */
+@Composable
+private fun ContactCard() {
+    val es = java.util.Locale.getDefault().language == "es"
+    Column(Modifier.fillMaxWidth().clip(RowShape).background(Am.Card).padding(horizontal = 15.dp, vertical = 8.dp)) {
+        ContactRow(if (es) "Desarrollador" else "Developer", Branding.DEVELOPER, null)
+        ContactRow("Instagram", "@${Branding.INSTAGRAM}", Branding.INSTAGRAM_URL)
+        ContactRow(if (es) "Soporte" else "Support", Branding.SUPPORT_EMAIL, Branding.mailto(if (es) "Soporte" else "Support"))
+        ContactRow("WhatsApp", Branding.WHATSAPP, Branding.WHATSAPP_URL)
+    }
+}
+
+@Composable
+private fun ContactRow(label: String, value: String, url: String?) {
+    val links = LocalUriHandler.current
+    val click = if (url != null) Modifier.clickable { runCatching { links.openUri(url) } } else Modifier
+    Column(Modifier.fillMaxWidth().clip(RowShape).then(click).padding(vertical = 6.dp)) {
+        Text(label, color = Am.HomeMid, fontSize = 12.sp)
+        Text(
+            value, Modifier.padding(top = 2.dp), color = if (url != null) Am.Accent else Am.HomeInk, fontSize = 14.sp,
+            textDecoration = if (url != null) TextDecoration.Underline else null,
+        )
+    }
+}
 
 private val DiscordBlue = androidx.compose.ui.graphics.Color(0xFF5865F2)
 
@@ -159,15 +183,6 @@ internal fun DiscordButton(modifier: Modifier = Modifier) {
         Icon(HomeIcons.Discord, null, Modifier.size(26.dp), tint = androidx.compose.ui.graphics.Color.White)
         Spacer(Modifier.size(10.dp))
         Text(stringResource(R.string.join_discord), color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun Link(label: String, url: String) {
-    val links = LocalUriHandler.current
-    Column(Modifier.fillMaxWidth().clip(RowShape).clickable { runCatching { links.openUri(url) } }.padding(vertical = 4.dp)) {
-        Text(label, color = Am.HomeMid, fontSize = 12.sp)
-        Text(url, Modifier.padding(top = 2.dp), color = Am.Accent, fontSize = 14.sp, textDecoration = TextDecoration.Underline)
     }
 }
 

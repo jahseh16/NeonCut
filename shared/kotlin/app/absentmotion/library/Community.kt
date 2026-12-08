@@ -391,6 +391,7 @@ internal class CommunityClient(
     private val http: (UpdateSource) -> TrustedHttp = { TrustedHttp(it) }
 ) {
     fun index(): CommunityIndex {
+        if (!app.absentmotion.ui.home.Branding.communityEnabled) throw IOException("Community disabled")
         val source = CommunityFeed.source
         val text = app.absentmotion.ui.home.HttpCache(File(cacheDir, "http")).get(http(source), source.asset("", "index.json"), INDEX_MAX_BYTES.toInt())
             ?.toString(Charsets.UTF_8) ?: throw IOException("Community index unavailable")
@@ -398,6 +399,7 @@ internal class CommunityClient(
     }
 
     fun downloadCounts(): Map<String, Long> {
+        if (!app.absentmotion.ui.home.Branding.communityEnabled) throw IOException("Community disabled")
         val file = File(cacheDir, "community/download-counts.json")
         return countCaches.computeIfAbsent(file.absolutePath) { CommunityCountsCache(file) }.counts {
             http(CommunityCountsSource).get(CommunityCountsSource.releases, mapOf("Accept" to "application/vnd.github+json")) { conn ->
@@ -485,6 +487,7 @@ internal class CommunityClient(
     fun download(item: CommunityItem): File = download(item, preview = false)
 
     private fun download(item: CommunityItem, preview: Boolean): File {
+        if (!app.absentmotion.ui.home.Branding.communityEnabled) throw IOException("Community disabled")
         if (item.minVersion > BuildConfig.VERSION_CODE) throw CommunityItemUnavailable()
         val folder = "${item.kind.folder}/${item.name}/"
         if (!NAME_REGEX.matches(item.name) ||

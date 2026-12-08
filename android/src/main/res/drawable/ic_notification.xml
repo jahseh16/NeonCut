@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- NeonCut: silueta NC para la barra de notificaciones -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="56" android:viewportHeight="56">
-    <group android:translateX="-26" android:translateY="-26">
-        <path android:pathData="M31.447,45.792 A24,24 0 0 1 74.785,42" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-        <path android:pathData="M44.238,75.925 A24,24 0 0 1 30.131,56.509" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-        <path android:pathData="M64.521,75.571 A24,24 0 0 1 54.838,77.985" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M69.412,68.776 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M47,54 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z" />
-    </group>
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M1.06,2.77 L3.87,2.77 L4.07,2.87 L13.46,15.80 L13.96,16.40 L14.49,16.83 L15.30,17.23 L16.20,17.43 L16.90,17.42 L17.50,17.32 L18.50,16.95 L19.00,16.63 L19.61,16.06 L20.11,15.43 L22.96,18.00 L23.00,18.10 L22.85,18.30 L21.71,19.43 L20.81,20.05 L19.61,20.64 L18.70,20.94 L17.70,21.15 L16.00,21.24 L14.79,21.10 L13.79,20.85 L12.89,20.46 L11.99,19.95 L11.06,19.21 L5.11,10.89 L4.87,10.64 L4.86,21.11 L4.67,21.17 L1.26,21.17 L1.01,21.11 L1.00,3.27 L1.00,2.87 Z M13.71,2.77 L16.30,2.76 L17.60,2.83 L18.70,3.05 L19.51,3.32 L20.71,3.94 L21.51,4.54 L22.24,5.27 L22.97,6.28 L22.98,6.38 L22.71,6.62 L19.91,8.86 L19.55,8.28 L19.10,7.78 L18.40,7.26 L18.00,7.06 L17.30,6.85 L16.00,6.79 L15.95,8.48 L15.95,15.40 L15.90,15.86 L13.86,13.29 L11.84,10.59 L11.84,2.87 L11.99,2.77 Z" />
 </vector>

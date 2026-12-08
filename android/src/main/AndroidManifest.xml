@@ -16,8 +16,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
@@ -150,6 +148,18 @@
                 <data android:pathPattern=".*\\..*\\.json" />
             </intent-filter>
         </activity>
+
+        <!-- Puente de control para apps emparejadas (Gelix). Cada llamada exige paquete emparejado + token. -->
+        <provider
+            android:name=".bridge.BridgeProvider"
+            android:authorities="${applicationId}.bridge"
+            android:exported="true" />
+        <activity
+            android:name=".bridge.BridgePairActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

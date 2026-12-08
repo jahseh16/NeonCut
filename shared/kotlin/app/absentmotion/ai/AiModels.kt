@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import app.absentmotion.R
 import app.absentmotion.i18n.AppText
-import app.absentmotion.ui.home.HOME_PAGE
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -26,16 +25,22 @@ internal const val CUTOUT_PARAM_1024 = "absent-cutout-1024.param"
 
 internal class ModelFile(val name: String, val url: String, val bytes: Long, val sha256: String, val wrong: Int = R.string.ai_model_download_wrong)
 
-internal const val MODEL_RELEASE = "$HOME_PAGE/releases/download/ai-models-1/"
-internal const val MODEL_RELEASE_2 = "$HOME_PAGE/releases/download/ai-models-2/"
-internal const val MODEL_RELEASE_3 = "$HOME_PAGE/releases/download/ai-models-3/"
-internal const val MODEL_RELEASE_5 = "$HOME_PAGE/releases/download/ai-models-5/"
-internal const val MODEL_RELEASE_6 = "$HOME_PAGE/releases/download/ai-models-6/"
-internal const val MODEL_RELEASE_7 = "$HOME_PAGE/releases/download/ai-models-7/"
+/**
+ * Origen de los modelos de IA: las releases públicas del proyecto original (Apache-2.0). Va separado de la página
+ * del proyecto para que el rebranding (NeonCut) no rompa las descargas; los archivos se verifican con SHA-256.
+ */
+internal const val MODEL_HOST = "https://github.com/Comett1225/AbsentMotion"
+
+internal const val MODEL_RELEASE = "$MODEL_HOST/releases/download/ai-models-1/"
+internal const val MODEL_RELEASE_2 = "$MODEL_HOST/releases/download/ai-models-2/"
+internal const val MODEL_RELEASE_3 = "$MODEL_HOST/releases/download/ai-models-3/"
+internal const val MODEL_RELEASE_5 = "$MODEL_HOST/releases/download/ai-models-5/"
+internal const val MODEL_RELEASE_6 = "$MODEL_HOST/releases/download/ai-models-6/"
+internal const val MODEL_RELEASE_7 = "$MODEL_HOST/releases/download/ai-models-7/"
 internal const val NOISE_MODEL = "deepfilternet3.amdf"
 
 internal object AddonRelease {
-    @Volatile var base = "$HOME_PAGE/releases/download/ai-models-4/"
+    @Volatile var base = "$MODEL_HOST/releases/download/ai-models-4/"
 }
 
 internal fun addon(name: String, bytes: Long, sha: String) = ModelFile(name, AddonRelease.base + name, bytes, sha)

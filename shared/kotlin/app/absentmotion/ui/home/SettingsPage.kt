@@ -249,12 +249,12 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
             AppLogo(56.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("AbsentMotion", color = Am.HomeInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text(Branding.APP_NAME, color = Am.HomeInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version), color = Am.HomeDim, fontSize = 14.sp)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CardButton(stringResource(R.string.update_check_now), Modifier.weight(1f), primary = true, busy = Updates.checking) { Updates.check(context, settings, manual = true) }
+            if (Branding.updatesEnabled) CardButton(stringResource(R.string.update_check_now), Modifier.weight(1f), primary = true, busy = Updates.checking) { Updates.check(context, settings, manual = true) }
             if (notes) CardButton(stringResource(R.string.settings_whats_new), Modifier.weight(1f), primary = false, onClick = onWhatsNew)
         }
     }
@@ -353,8 +353,10 @@ private fun Page(
                             app.absentmotion.ui.tutorial.TutorialRows(settings)
                         }
                         SettingsSection.Advanced -> {
-                            SwitchRow(stringResource(R.string.update_check_on_open), settings.autoUpdateCheck, enabled = true) { settings.chooseUpdates(it) }
-                            Divider(10.dp)
+                            if (Branding.updatesEnabled) {
+                                SwitchRow(stringResource(R.string.update_check_on_open), settings.autoUpdateCheck, enabled = true) { settings.chooseUpdates(it) }
+                                Divider(10.dp)
+                            }
                             PlaybackAdvancedRows(settings)
                             DemoModeRow(settings, onDemoMode)
                             AiGpuRow()

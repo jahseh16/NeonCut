@@ -33,15 +33,18 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = if (testCopy) "app.absentmotion.test" else "app.absentmotion"
+        applicationId = if (testCopy) "com.neoncut.editor.test" else "com.neoncut.editor"
         if (testCopy) versionNameSuffix = "-test"
-        manifestPlaceholders["appLabel"] = if (testCopy) "AbsentMotion Test" else "AbsentMotion"
+        manifestPlaceholders["appLabel"] = if (testCopy) "NeonCut Test" else "NeonCut"
         minSdk = 33
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")
         buildConfigField("boolean", "COMPATIBLE", "false")
         buildConfigField("boolean", "TOOL_VERIFY_OFF", "false")
+        // Hook del dashboard web (apagado por defecto): -Pdashboard.enabled=true -Pdashboard.url=https://.../api
+        buildConfigField("String", "DASHBOARD_URL", "\"${(project.findProperty("dashboard.url") as String?) ?: "https://tu-dashboard.com/api"}\"")
+        buildConfigField("boolean", "DASHBOARD_ENABLED", ((project.findProperty("dashboard.enabled") as String?)?.toBoolean() ?: false).toString())
         externalNativeBuild {
             cmake { arguments += listOf("-DANDROID_STL=c++_static") }
         }

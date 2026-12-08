@@ -65,7 +65,8 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
     }
 
     companion object {
-        val BuiltIn = ReportLinks("$HOME_PAGE/issues", "https://discord.gg/xXEHj8Sx8X", "https://forms.gle/6bY8KBPMKc2iUypV6", BuiltInFeature)
+        // NeonCut: el soporte va al correo del desarrollador y "discord" apunta a su Instagram
+        val BuiltIn = ReportLinks(Branding.mailto("Reporte"), Branding.INSTAGRAM_URL, Branding.mailto("Problema"), BuiltInFeature)
         private const val PREFS = "report_links"
         @Volatile private var fetched: ReportLinks? = null
 
@@ -79,35 +80,12 @@ internal data class ReportLinks(val issues: String, val discord: String, val for
             )
         }
 
-        private val busy = java.util.concurrent.locks.ReentrantLock()
-
-        fun refresh(context: Context): ReportLinks {
-            if (!busy.tryLock()) { busy.lock(); busy.unlock(); return stored(context) }
-            try {
-                fetched?.let { return it }
-                val now = stored(context)
-                val settings = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-                if (!settings.getBoolean("checkUpdates", true) || !settings.getBoolean("updatesAsked", false)) return now
-                val readme = try {
-                    TrustedHttp(ReadmeSource, 5_000, 5_000, quiet = true).get(ReadmeSource.releases, mapOf("Accept" to "application/vnd.github.raw")) { connection ->
-                        if (connection.responseCode != HttpURLConnection.HTTP_OK) null else connection.inputStream.use { it.readAtMost(1 shl 20) }.decodeToString()
-                    }
-                } catch (e: Exception) {
-                    Log.i("AMReport", "readme fetch failed: $e")
-                    null
-                } ?: return now
-                val found = parseReportLinks(readme, now)
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("discord", found.discord).putString("form", found.form).putString("feature", found.feature).apply()
-                fetched = found
-                return found
-            } finally {
-                busy.unlock()
-            }
-        }
+        /** NeonCut: los enlaces son fijos (no se leen del README del proyecto original). */
+        fun refresh(context: Context): ReportLinks = stored(context)
     }
 }
 
-private const val BuiltInFeature = "https://forms.gle/5ZohVpB2eBPvzhu4A"
+private val BuiltInFeature = Branding.mailto("Sugerencia")
 
 @Composable
 internal fun rememberReportLinks(): ReportLinks {
@@ -153,7 +131,7 @@ internal fun scrubReport(text: String, home: String? = System.getProperty("user.
     MailAddress.replace(redactPaths(redactHome(text, home)), "[email]")
 
 internal fun reportDetails(context: Context, summary: String, live: Boolean = true): String =
-    fitReport(scrubReport(if (live) "AbsentMotion ${versionName(context)}\n${systemName()}\n\n$summary\n\n${runCatching { CrashLogs.snapshot() }.getOrDefault("")}".trimEnd() else summary))
+    fitReport(scrubReport(if (live) "${Branding.APP_NAME} ${versionName(context)}\n${systemName()}\n\n$summary\n\n${runCatching { CrashLogs.snapshot() }.getOrDefault("")}".trimEnd() else summary))
 
 @Suppress("DEPRECATION")
 @Composable

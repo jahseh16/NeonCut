@@ -83,6 +83,7 @@ internal object Updates {
     fun installed(context: Context): String = installedOverride ?: versionName(context)
 
     fun atStart(context: Context, settings: AppSettings) {
+        if (!Branding.updatesEnabled) return
         if (checkedAtStart) return
         checkedAtStart = true
         check(context, settings, manual = false)
@@ -94,6 +95,7 @@ internal object Updates {
     }
 
     fun check(context: Context, settings: AppSettings, manual: Boolean) {
+        if (!Branding.updatesEnabled) return
         if (manual && Updater.reveal()) return
         if (manual && checking) return
         if (manual) checking = true

@@ -314,8 +314,9 @@ class AppSettings(private val context: Context) {
     private var updatesAskedState by mutableStateOf(prefs.getBoolean("updatesAsked", false))
 
     val checkUpdates: Boolean get() = checkUpdatesState
-    val updatesAsked: Boolean get() = updatesAskedState
-    val autoUpdateCheck: Boolean get() = updatesAskedState && checkUpdatesState
+    // NeonCut: sin actualizador del autor original; nunca se pregunta ni se comprueba
+    val updatesAsked: Boolean get() = updatesAskedState || !app.absentmotion.ui.home.Branding.updatesEnabled
+    val autoUpdateCheck: Boolean get() = updatesAskedState && checkUpdatesState && app.absentmotion.ui.home.Branding.updatesEnabled
 
     fun chooseUpdates(on: Boolean) {
         checkUpdatesState = on

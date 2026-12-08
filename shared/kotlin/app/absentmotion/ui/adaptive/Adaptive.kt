@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.input.pointer.pointerInput
@@ -114,21 +113,17 @@ fun AdaptiveSections(sections: List<@Composable ColumnScope.() -> Unit>, modifie
     }
 }
 
-private val LogoOrange = Color(0xFFFF5A36)
+private val LogoBackground = Color(0xFFFBFCFE)
+private val LogoInk = Color(0xFF0F045E)
 
-private val LogoMark: ImageVector = ImageVector.Builder("AbsentMotionLogo", 108.dp, 108.dp, 108f, 108f).apply {
-    listOf(
-        "M31.447,45.792 A24,24 0 0 1 74.785,42",
-        "M44.238,75.925 A24,24 0 0 1 30.131,56.509",
-        "M64.521,75.571 A24,24 0 0 1 54.838,77.985",
-    ).forEach { addPath(addPathNodes(it), stroke = SolidColor(Color.White), strokeLineWidth = 7f, strokeLineCap = StrokeCap.Round) }
-    addPath(addPathNodes("M69.412,68.776 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 z"), fill = SolidColor(Color.White))
-    addPath(addPathNodes("M47,54 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z"), fill = SolidColor(Color.White))
+// Monograma NC de NeonCut (mismo trazo que el ícono del lanzador)
+private val LogoMark: ImageVector = ImageVector.Builder("NeonCutLogo", 108.dp, 108.dp, 108f, 108f).apply {
+    addPath(addPathNodes("M19.20,24.62 L28.13,24.62 L28.77,24.94 L58.64,66.08 L60.25,68.00 L61.93,69.38 L64.49,70.63 L67.36,71.27 L69.59,71.24 L71.50,70.92 L74.69,69.74 L76.29,68.73 L78.20,66.91 L79.79,64.93 L88.87,73.10 L89.00,73.42 L88.54,74.06 L84.90,77.65 L82.03,79.63 L78.20,81.50 L75.33,82.43 L72.14,83.11 L66.72,83.39 L62.89,82.96 L59.70,82.15 L56.83,80.92 L53.96,79.31 L51.00,76.93 L32.09,50.46 L31.32,49.68 L31.28,82.99 L30.68,83.16 L19.84,83.18 L19.02,82.99 L19.00,26.22 L19.01,24.94 Z M59.45,24.62 L67.67,24.61 L71.82,24.82 L75.33,25.53 L77.88,26.39 L81.71,28.35 L84.26,30.28 L86.58,32.60 L88.91,35.79 L88.92,36.11 L88.09,36.87 L79.16,44.01 L78.01,42.17 L76.60,40.57 L74.37,38.92 L73.10,38.29 L70.86,37.62 L66.72,37.41 L66.56,42.80 L66.58,64.81 L66.40,66.29 L59.93,58.11 L53.50,49.50 L53.49,24.94 L53.96,24.63 Z"), fill = SolidColor(LogoInk), pathFillType = androidx.compose.ui.graphics.PathFillType.EvenOdd)
 }.build()
 
 @Composable
 fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(LogoOrange)) {
+    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(LogoBackground)) {
         Image(LogoMark, null, Modifier.fillMaxSize())
     }
 }
